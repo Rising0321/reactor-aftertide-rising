@@ -3,8 +3,11 @@ import {R,box,rod,rock,group,mesh,iron,bronze,ivory,black,gold,cube,sphere,item,
 import {block,land,PI,TAU,sin,cos,vec,abs} from './land.js'
 import {scene} from './render.js'
 const scans=[]
-export async function loadRock(){
- const bytes=await (await fetch(window.IMAGES?.quarry||'assets/quarry.bin')).arrayBuffer()
+export async function loadRock(source){
+ const response=await fetch(source||'assets/quarry.bin')
+ if(!response.ok)throw Error('Could not load rock geometry ('+response.status+')')
+ const bytes=await response.arrayBuffer()
+ const next=[]
  let offset=0
  for(let j=0;j<3;j++){
   let head=new Uint32Array(bytes.slice(offset,offset+8));offset+=8
@@ -16,8 +19,25 @@ export async function loadRock(){
   g.setAttribute('uv',new T.InterleavedBufferAttribute(ib,2,6,true))
   g.setIndex(new T.BufferAttribute(new Uint16Array(bytes,offset+n*16,m),1))
   offset+=m*2+n*16
-  scans.push(g)
+  next.push(g)
  }
+ if(offset!==bytes.byteLength)throw Error('Incomplete rock geometry')
+ // Each instanced batch has its own pigment buffer but shares its source index.
+ // Replace the mesh only after all three HD scans decoded successfully.
+ if(scans.length)scene.traverse(obj=>{
+  if(!obj.isInstancedMesh)return
+  const old=obj.geometry
+  const j=scans.findIndex(scan=>scan.index===old.index)
+  if(j<0)return
+  const geo=new T.BufferGeometry()
+  geo.setIndex(next[j].index)
+  for(const [name,attribute] of Object.entries(next[j].attributes))geo.setAttribute(name,attribute)
+  geo.setAttribute('pigment',old.attributes.pigment)
+  obj.geometry=geo
+  obj.computeBoundingSphere()
+  old.dispose()
+ })
+ scans.splice(0,scans.length,...next)
 }
 function face(i,x,y,z,w,h,d,turn=0,roll=0,tilt=0,c=0x8e8b82){
  item(scans[i],x,y,z,w,h,d,c,i===2?1:i+14,turn,roll,tilt)

@@ -25,6 +25,10 @@ node scripts/build-web.mjs
 python3 -m http.server 8768 --bind 127.0.0.1 --directory dist
 ```
 
+The web build embeds a small opening still. It loads a playable version of the island first, then replaces individual textures and rock meshes as the full-resolution files arrive. If a background download fails, the initial asset stays in use. Browsers that deny storage can play for the current tab session.
+
+网页先加载可操作的场景，再逐步换上高清贴图和岩石模型。遇到下载失败会保留已经加载的版本。浏览器禁止存储时，进度只在当前页面会话中有效。
+
 ## First flight　第一次飞行
 
 Walk up to the stone at First Light. Tap Q to face it. Hold F until the circle fills, then turn right towards the bridge. Hold Space as you reach the bridge to open your wings. The spiral of wind carries you above the islands.
@@ -41,6 +45,8 @@ Walk up to the stone at First Light. Tap Q to face it. Hold F until the circle f
 | M · E · R | Chart and fast travel · Pick up relic · Return to checkpoint | 海图与传送 · 拾取遗物 · 返回存档点 |
 | Esc / P · V | Pause · Hide or show the interface | 暂停 · 隐藏或显示界面 |
 | C · T · H · Enter | Photo mode · Film · Show or hide subject · Save PNG | 拍照模式 · 切换胶片 · 显隐人物 · 保存 PNG |
+
+To test startup and asset fallbacks against the local static build, run `node tests/startup.cjs` with Chrome and Playwright. If you change the source textures or scanned meshes, regenerate `web/preview/` with `python3 scripts/prepare-preview.py` using Pillow, NumPy and meshoptimizer 0.2.30a0. The Vercel build uses the committed files.
 
 ## Demo
 

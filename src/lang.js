@@ -1,9 +1,10 @@
-export let chinese=localStorage.getItem('aftertide.lang')==='zh'
+import {read,write} from './storage.js'
+export let chinese=read('aftertide.lang')==='zh'
 export const L=(english,zh)=>chinese?zh:english
 export function localize(toggle=false){
  if(toggle){
   chinese=!chinese
-  localStorage.setItem('aftertide.lang',chinese?'zh':'en')
+  write('aftertide.lang',chinese?'zh':'en')
  }
  document.documentElement.lang=L('en','zh-CN')
  document.title=L('AFTERTIDE | Far Shore','余潮　／　远岸档案')

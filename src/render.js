@@ -6,12 +6,14 @@ export const renderer=new T.WebGLRenderer({antialias:false,alpha:false,powerPref
 document.querySelector('#game').append(renderer.domElement)
 renderer.info.autoReset=false
 const sun=vec(.63,.31,-.86).normalize()
+const floatColor=renderer.extensions.has('EXT_color_buffer_float')||renderer.extensions.has('EXT_color_buffer_half_float')
 function target(w=8,h=8,depth=false,hdr=false){
- const rt=new T.WebGLRenderTarget(w,h,{type:hdr?T.HalfFloatType:T.UnsignedByteType,depthBuffer:depth})
+ const rt=new T.WebGLRenderTarget(w,h,{type:hdr&&floatColor?T.HalfFloatType:T.UnsignedByteType,depthBuffer:depth})
  if(depth)rt.depthTexture=new T.DepthTexture(w,h,T.UnsignedIntType)
  return rt
 }
-const shade=target(4096,4096,true),reflect=target(640,360,true),beauty=target(8,8,true,true),blur1=target(),blur2=target(),blur3=target(),blur4=target()
+const shadowSize=Math.min(4096,renderer.capabilities.maxTextureSize)
+const shade=target(shadowSize,shadowSize,true),reflect=target(640,360,true),beauty=target(8,8,true,true),blur1=target(),blur2=target(),blur3=target(),blur4=target()
 const values={plate:1,time:0,sun,hero:vec(),focus:0,beam:vec(),lamp:vec(),pulse:0,origin:vec(),mirror:0,ending:0,
  shadeMap:shade.depthTexture,shadowProj:new T.Matrix4(),reflectMap:reflect.texture,reflectProj:new T.Matrix4(),
  sites:stations.map(s=>new T.Vector4(s.x,s.y,s.z,0)),flash:0,solar:new T.Vector2(),ray:0,px:new T.Vector2(),
@@ -24,9 +26,9 @@ export const pigment=(geom,color,mode=0)=>{
  geom.setAttribute('pigment',new T.BufferAttribute(data,4));return geom
 }
 export function paint(c){return Array.isArray(c)?c:[(c>>16)/255,((c>>8)&255)/255,(c&255)/255]}
-async function chip(){
+async function chip(source){
  const img=new Image()
- img.src=window.IMAGES?.symbol||'assets/symbol-black.svg'
+ img.src=source||'assets/symbol-black.svg'
  await img.decode()
  const canvas=document.createElement('canvas')
  canvas.width=canvas.height=1024
@@ -38,15 +40,33 @@ async function chip(){
  return new T.CanvasTexture(canvas)
 }
 let sky,water
-export async function setup(){
- const loader=new T.TextureLoader()
- await Promise.all(['sky','scan0','scan1','fir','rock','rockN','soil','soilN','wall','wallN','sea','noise'].map(async id=>{
-   let tex=await loader.loadAsync(window.IMAGES?.[id]||'assets/'+id+'.jpg')
-   tex.wrapS=T.RepeatWrapping;tex.wrapT=id==='sky'?T.ClampToEdgeWrapping:T.RepeatWrapping
-   tex.anisotropy=id==='soil'||id==='rock'?4:2
-   U[id==='sky'||id==='noise'?id+'Tex':id]={value:tex}
- }))
- U.logo={value:await chip()}
+const textures=['scan0','scan1','soil','rock','rockN','soilN','noise','wall','wallN','fir','sky','sea']
+const loader=new T.TextureLoader()
+async function texture(id,source){
+ const tex=await loader.loadAsync(source||'assets/'+id+'.jpg')
+ tex.wrapS=T.RepeatWrapping;tex.wrapT=id==='sky'?T.ClampToEdgeWrapping:T.RepeatWrapping
+ tex.anisotropy=id==='soil'||id==='rock'?4:2
+ const key=id==='sky'||id==='noise'?id+'Tex':id
+ if(U[key]){
+  const preview=U[key].value
+  U[key].value=tex
+  preview.dispose()
+ }else U[key]={value:tex}
+}
+export async function refineTextures(){
+ const next=textures.slice()
+ async function download(){
+  while(next.length){
+   const id=next.shift()
+   try{await texture(id)}
+   catch{console.warn('Keeping the initial texture for '+id)}
+  }
+ }
+ await Promise.all([download(),download(),download()])
+}
+export async function setup(images){
+ const [logo]=await Promise.all([chip(images?.symbol), ...textures.map(id=>texture(id,images?.[id]))])
+ U.logo={value:logo}
  const map=new Uint8Array(768**2)
  for(let i=0;i<map.length;i++)map[i]=255*clamp(.51+.061*land((i%768+.5)/768*400-200,(Math.floor(i/768)+.5)/768*400-200))
  const t=new T.DataTexture(map,768,768,T.RedFormat);t.magFilter=t.minFilter=T.LinearFilter;t.needsUpdate=true

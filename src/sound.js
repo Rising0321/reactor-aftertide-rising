@@ -1,6 +1,7 @@
+import {read,write} from './storage.js'
 // All sound is synthesised locally. No audio plays until the first gesture.
 let ctx,out,space,noise,wind,sea,glide,hum,drone,next=0,index=0
-let enabled=localStorage.getItem('aftertide.sound')!=='0'
+let enabled=read('aftertide.sound')!=='0'
 export function on(){return enabled}
 function gain(vol,dest=out){
  let g=ctx.createGain();g.gain.value=vol;g.connect(dest);return g
@@ -34,7 +35,7 @@ export function start(){
  drone=gain(.024);osc(55,'sine',drone).start();osc(82.407,'sine',drone).start()
  chord([220,329.63,493.88,659.25],.087,.4,4)
 }
-export function toggle(){enabled=!enabled;localStorage.setItem('aftertide.sound',+enabled);if(ctx)out.gain.setTargetAtTime(enabled?.47:0,ctx.currentTime,.09)}
+export function toggle(){enabled=!enabled;write('aftertide.sound',+enabled);if(ctx)out.gain.setTargetAtTime(enabled?.47:0,ctx.currentTime,.09)}
 export function note(f,v=.12,d=2,delay=0,attack=.018){
  if(!ctx)return
  let t=ctx.currentTime+delay,g=gain(0)

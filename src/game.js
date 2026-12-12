@@ -1,10 +1,11 @@
+import {read,write} from './storage.js'
 import {L} from './lang.js'
 import {localize} from './lang.js'
 import {sculptures} from './offshore.js'
 import {enterLens,leaveLens,lensTick,lensTurn,lensKey,zoom} from './lens.js'
 import {samplePaths} from './route.js'
 import {loadRock,cave,ravine} from './quarry.js'
-import {scene,camera,renderer,U,setup,resize,draw} from './render.js'
+import {scene,camera,renderer,U,setup,resize,draw,refineTextures} from './render.js'
 import {terrain,grove,birds} from './nature.js'
 import {flush} from './model.js'
 import {city,moving} from './city.js'
@@ -20,7 +21,7 @@ const ui=(id,show)=>{el(id).hidden=!show}
 const say=(id,text)=>{if(el(id).textContent!==text)el(id).textContent=text}
 let mode='title',ready=false,quiet=false,avatar,fx,time=0,prev=0,drag=false,loaded=false,ended=false
 const qualityNames=()=>[L("Performance","流畅"),L("Balanced","均衡"),L("Ultra","精细")]
-let quality=Number(localStorage.getItem('aftertide.quality')??1)
+let quality=Number(read('aftertide.quality')??1)
 function resolution(){
  resize([.68,1,1.38][quality]);say('quality',L("Graphics   /   ","画质　 /　 ")+qualityNames()[quality])
 }
@@ -85,7 +86,7 @@ el('atlas').onclick=el('backmap').onclick=()=>display('map')
 el('journalBtn').onclick=()=>display('book')
 el('rescue').onclick=()=>{recover();resume()}
 el('home').onclick=()=>{save();title()}
-el('quality').onclick=()=>{quality=(quality+1)%3;localStorage.setItem('aftertide.quality',quality);resolution()}
+el('quality').onclick=()=>{quality=(quality+1)%3;write('aftertide.quality',quality);resolution()}
 el('full').onclick=el('fs').onclick=toggleFull
 el('audio').onclick=el('music').onclick=()=>{sound.toggle();audio()}
 el('skip').onclick=()=>finish()
@@ -253,8 +254,13 @@ function frame(now){
  draw();window.done=(window.done||0)+1
  requestAnimationFrame(frame)
 }
-async function main(){
- localize();audio();ui("title",true);await Promise.all([setup(),loadRock()])
+export async function main(images,onFailure){
+ canvas.addEventListener('webglcontextlost',()=>onFailure(Error('WebGL context lost')))
+ renderer.debug.onShaderError=(gl,program,vertex,fragment)=>{
+  onFailure(Error('Shader compilation failed: '+[gl.getProgramInfoLog(program),gl.getShaderInfoLog(vertex),gl.getShaderInfoLog(fragment)].join(' ')))
+ }
+ localize();audio()
+ await Promise.all([setup(images),loadRock(images?.quarry)])
  terrain();grove();birds();city();cave();ravine();sculptures();flush();samplePaths()
  avatar=explorer();fx=effects()
  camera.layers.enable(1)
@@ -263,4 +269,9 @@ async function main(){
  ready=true;el('start').disabled=false
  requestAnimationFrame(frame)
 }
-main().catch(e=>{console.error(e);say('start',L("Unable to load. Enable graphics acceleration in Chrome.","加载失败，请在 Chrome 中开启图形加速"))})
+
+export function refine(){
+ if(navigator.connection?.saveData)return
+ loadRock().catch(()=>console.warn('Keeping the initial rock geometry'))
+ refineTextures()
+}

@@ -2,7 +2,14 @@
 :root{color:#faf3df;font:15px "PingFang SC",system-ui,sans-serif;--gold:#f6cf85;--serif:"Songti SC","STSong",serif}
 body,html,#game,.layer{margin:0;overflow:hidden;width:100%;height:100%;position:absolute;inset:0}
 body{background:#131a1c}
-#boot{position:fixed;inset:0;display:grid;place-content:center;text-align:center;padding:7vw;white-space:pre-line;letter-spacing:.1em;line-height:2;color:#eee5ce;background:#131a1c}
+#boot{position:fixed;inset:0;z-index:10;background:linear-gradient(90deg,#060c10d9,#09121a55 42%,transparent 75%),linear-gradient(0deg,#0c141890,transparent 20%),var(--arrival,none) center/cover no-repeat,#131a1c}
+#boot .titleblock{width:min(83vw,38em)}
+.loading-line{width:clamp(184px,25vw,435px);margin:3.8vh 0 12px;height:2px;background:#fff3;overflow:hidden}
+.loading-line i{display:block;width:5%;height:100%;background:var(--gold);transition:width .25s}
+#loadingLabel,#retry{font:500 clamp(13px,1vw,18px)/1.6 system-ui,sans-serif;letter-spacing:.06em}
+#retry{margin-top:1.2em;color:var(--gold);border-bottom:1px solid;padding:5px 0}
+#boot.failed .loading-line{visibility:hidden}
+@media(max-width:780px){html[lang=en] #boot h1{font-size:10vw}#boot{background-position:66% 50%}}
 canvas{display:block;width:100%;height:100%}
 [hidden]{display:none!important}
 button{font:inherit;color:inherit;border:0;background:none;text-align:left;padding:0;letter-spacing:.15em;cursor:pointer;transition:color .16s,background .16s}

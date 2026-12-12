@@ -1,3 +1,4 @@
+import {read,write} from './storage.js'
 import {L} from './lang.js'
 import {route} from './route.js'
 import {ground,land,block,solids,inside,stations,bells,hoops,motes,bridges,segment,logs,vents,vec,abs,min,max,hypot,lerp,clamp,atan2,sin,cos,PI,TAU,smooth} from './land.js'
@@ -5,18 +6,18 @@ import {camera,U} from './render.js'
 import * as sound from './sound.js'
 const key='aftertide.v1'
 export const keys=new Set()
-export const hasSave=()=>!!localStorage.getItem(key)
+export const hasSave=()=>!!read(key)
 export const count=a=>a.filter(Boolean).length
 const bit=n=>Array(n).fill(false)
 export const s={p:vec(),v:vec(),face:0,yaw:0,pitch:-.06,fly:0,focus:0,speed:0,grounded:true,cam:5.36,charge:0,elapsed:0,complete:0,
  step:()=>sound.step(bridges.some(tr=>segment(s.p.x,s.p.z,tr)[0]<2.46)),notice:null}
 export function save(){
  const {lit,pages,rings,souls,notes,goal,checkpoint,elapsed}=s
- localStorage.setItem(key,JSON.stringify({lit,pages,rings,souls,notes,goal,checkpoint,elapsed}))
+ write(key,JSON.stringify({lit,pages,rings,souls,notes,goal,checkpoint,elapsed}))
 }
 export function load(fresh=false){
  Object.assign(s,{lit:bit(5),pages:bit(8),rings:bit(3),souls:bit(3),notes:0,goal:0,checkpoint:-1,elapsed:0,complete:0})
- try{if(!fresh)Object.assign(s,JSON.parse(localStorage.getItem(key)||'{}'))}catch{}
+ try{if(!fresh)Object.assign(s,JSON.parse(read(key)||'{}'))}catch{}
  s.complete=+s.lit[4]
  warp(s.checkpoint)
 }
