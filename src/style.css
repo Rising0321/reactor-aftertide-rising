@@ -1,0 +1,106 @@
+*{box-sizing:border-box;user-select:none}
+:root{color:#faf3df;font:15px "PingFang SC",system-ui,sans-serif;--gold:#f6cf85;--serif:"Songti SC","STSong",serif}
+body,html,#game,.layer{margin:0;overflow:hidden;width:100%;height:100%;position:absolute;inset:0}
+body{background:#131a1c}
+#boot{position:fixed;inset:0;display:grid;place-content:center;text-align:center;padding:7vw;white-space:pre-line;letter-spacing:.1em;line-height:2;color:#eee5ce;background:#131a1c}
+canvas{display:block;width:100%;height:100%}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;border:0;background:none;text-align:left;padding:0;letter-spacing:.15em;cursor:pointer;transition:color .16s,background .16s}
+button:hover,button:focus-visible{color:var(--gold);outline:0}
+#title{background:linear-gradient(90deg,rgba(6,12,16,.77),#09121a45 36%,transparent 61%),linear-gradient(0deg,#0c141890,transparent 20%)}
+.brand,.foot,.sound,.overline,.english,#stage,#navi,#toast small,#chapter small{font:500 11px "Helvetica Neue",sans-serif;letter-spacing:.26em}
+.brand,.foot,.sound,.titleblock{position:absolute;left:6.4%}
+.brand{top:7.1%;display:flex;align-items:center;gap:16px}
+.brand i{width:22px;height:1px;background:#dedccd}
+.emblem{width:46px;mix-blend-mode:screen}
+.foot,.sound{bottom:6.8%}
+.sound{right:5.7%;left:auto;display:flex;gap:35px;font-size:13px}
+.titleblock{top:50%;transform:translateY(-44%);text-shadow:0 2px 25px #14140f7a}
+.english{letter-spacing:.67em;font-size:clamp(13px,1.55vw,29px);font-weight:400;padding-left:.34em}
+h1,h2,p{margin:0}
+h1{font:500 clamp(82px,9vw,196px)/1.34 var(--serif);letter-spacing:.11em;margin-left:-.02em}
+.quote{font:400 clamp(13px,1.12vw,21px) var(--serif);letter-spacing:.14em;margin:1.1vh 0 6vh;color:#fff7e2ed}
+#start{position:relative;display:flex;align-items:center;gap:24px;font-size:clamp(16px,1.2vw,23px);border-bottom:1px solid #f9f2cf94;padding:15px 6px;letter-spacing:.34em}
+#start:before{content:"";display:block;border:1px solid var(--gold);width:11px;height:11px;transform:rotate(45deg);box-shadow:inset 0 0 0 3px #2c2c23;background:var(--gold)}
+#start:after{content:"⟶";padding-left:3.5vw;font-size:23px;font-weight:200}
+#fresh{font-size:13px;margin-top:22px;color:#e8e2d8}
+#hud,#chapter{pointer-events:none;text-shadow:0 2px 4px #0b111ae6,0 0 16px #0b111abd}
+#hud{background:linear-gradient(155deg,#060c1580,transparent 22%),linear-gradient(0deg,#0005,transparent 13%)}
+#mission,#keys,#navi,#tip,#reticle,#marker,#toast{position:absolute}
+#mission{top:5.4%;left:3.7%;border-left:2px solid var(--gold);padding:1px 0 2px 17px}
+#stage,#toast small{color:var(--gold);font-size:12px}
+#task{font-size:clamp(15px,1.25vw,22px);letter-spacing:.11em;margin-top:7px;font-weight:500}
+#progress{display:flex;margin-top:9px;gap:6px}
+#progress i{width:24px;height:2px;background:#fff7}
+#progress i.lit{background:var(--gold)}
+#keys{right:3.5%;bottom:5%;font-size:12px;letter-spacing:.09em}
+kbd{font:500 12px system-ui;border:1px solid #f6f3e3b3;border-radius:3px;padding:1px 5px;margin:0 2px;background:#17212738;color:white}
+#navi{left:3.7%;bottom:5%;font-size:12px;line-height:1.7}
+#tip{left:50%;transform:translateX(-50%);bottom:11%;white-space:nowrap;font-size:15px;letter-spacing:.12em;padding:11px 38px;background:linear-gradient(90deg,transparent,#111c21bb 18%,#111c21bb 82%,transparent)}
+#tip:empty{display:none}
+#marker{transform:translate(-50%,-100%);text-align:center;white-space:nowrap;color:#fff4cb;padding-bottom:5px}
+#marker b{display:block;margin:9px auto 0;width:12px;height:12px;border:2px solid #ffdb86;transform:rotate(45deg);background:#5b472aa8;box-shadow:0 0 0 1px #392b1e96,0 0 12px #ffdc8740}
+#target{font:500 12px system-ui;letter-spacing:.11em;background:#18212398;padding:3px 8px;border-radius:2px}
+#reticle{left:50%;top:50%;width:52px;height:52px;transform:translate(-50%,-50%)}
+#reticle:after{content:"";position:absolute;left:24px;top:24px;width:4px;height:4px;border-radius:50%;box-shadow:0 1px 3px #000;background:#fffceb}
+#reticle svg{fill:none;transform:rotate(-90deg)}
+#toast{left:50%;top:13%;transform:translateX(-50%);text-align:center;width:min(610px,88%);background:linear-gradient(90deg,transparent,#111c21a6,transparent);padding:15px 0 22px;transition:opacity .45s}
+#toast strong,#toast span{display:block}
+#toast strong{font:500 30px var(--serif);margin:5px 0;letter-spacing:.19em}
+#toast span{font:14px/1.8 system-ui;letter-spacing:.09em}
+#overlay{background:#101a20d9;backdrop-filter:blur(12px);display:grid;place-items:center;overflow:auto}
+section{position:relative;width:min(960px,90vw);max-height:94vh;padding:38px 0}
+section h2,#chapter h2{font:500 clamp(25px,3.1vw,67px) var(--serif);letter-spacing:.15em;margin:15px 0 23px}
+.overline{color:var(--gold)}
+section button{display:block;padding:11px 0;font-size:15px}
+#menu>button{width:32%;border-bottom:1px solid #ffffff24}
+.controls{position:absolute;right:0;top:50%;width:55%;transform:translateY(-50%);border-left:1px solid #eee4;padding:27px 0 27px 5%}
+.controls p,#description,#confirm p,#records p{margin:12px 0;letter-spacing:.056em;color:#d6dbd7;line-height:1.85}
+#map{width:min(1250px,94vw);display:flex;align-items:center;justify-content:center;gap:4.6vw}
+#chart{width:min(57vw,80vh);aspect-ratio:1;position:relative;box-shadow:0 0 60px #13191977;border:1px solid #eee5}
+#journal{width:31%;min-width:280px}
+#legends{font-size:12px;color:#d1d5ce;margin:18px 0}
+#locations button{display:flex;width:100%;justify-content:space-between;border-bottom:1px solid #fff3;align-items:center}
+#locations small{font-size:11px;color:#ddd9cc}
+#you,#places button{position:absolute;transform:translate(-50%,-50%);z-index:2}
+#places button{padding:5px;line-height:1;color:#fff9ea;background:#162329bd;font-size:13px;white-space:nowrap}
+#places button.active,#locations button.active{color:var(--gold)}
+#you{width:0;height:0;border:7px solid transparent;border-bottom:18px solid #f9b749;pointer-events:none;transform-origin:center 65%;z-index:3;filter:drop-shadow(0 1px 2px #121921)}
+#book{overflow:auto}
+#records{display:grid;grid-template-columns:1fr 1fr;gap:15px 50px;margin-top:20px}
+#records article{border-top:1px solid #fff4;padding-top:12px}
+#records p{font:15px/1.8 var(--serif)}
+#book button{display:inline-block;margin-right:60px}
+#chapter{background:linear-gradient(#090e11 8%,transparent 8%,transparent 92%,#090e11 92%);text-align:center;padding-top:65vh}
+#chapter small{color:var(--gold)}
+#chapter p{letter-spacing:.25em}
+#skip{position:absolute;bottom:2.5%;right:4%;font-size:12px;pointer-events:auto}
+@media(max-height:660px){section{padding:12px 0}section button{padding:6px 0}.controls p,#description{font-size:13px}.quote{margin-bottom:2vh}#journal h2{margin:7px 0}#legends{margin:9px 0}}
+@media(max-width:820px){#map{gap:17px}.controls{font-size:12px}#places button{font-size:10px}#keys{font-size:10px}.quote{letter-spacing:0}#chart{flex-shrink:1}#navi{font-size:10px}#tip{font-size:12px}}
+
+
+#hud,#lens{pointer-events:none}
+#lens{background:linear-gradient(0deg,#070b1099,transparent 13%);text-shadow:0 1px 6px #111;font:12px "Helvetica Neue","PingFang SC";letter-spacing:.12em}
+#lens span{position:absolute;top:6%;left:4%}
+#lens div{position:absolute;bottom:5%;width:100%;text-align:center}
+html[lang=en] h1{font:600 6.05vw/.98 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-.062em;margin:1.5vw 0 1.2vw -.04em}
+html[lang=en] .english{font:500 clamp(10px,.87vw,18px) "Helvetica Neue",sans-serif;letter-spacing:.42em;color:#fdf5c6}
+html[lang=en] .quote{font:italic clamp(13px,1.2vw,24px)/1.55 Georgia,serif;letter-spacing:.02em;max-width:27vw}
+html[lang=en] #start{letter-spacing:.13em;font-weight:500}
+html[lang=en] .controls p,html[lang=en] #description,html[lang=en] #records p{letter-spacing:.02em;line-height:1.55}
+html[lang=en] #task,html[lang=en] #tip,html[lang=en] section button,html[lang=en] #chapter p{letter-spacing:.045em}
+html[lang=en] #toast strong,html[lang=en] h2{font-family:Georgia,serif;letter-spacing:.02em;font-weight:400}
+html[lang=en] #toast span,html[lang=en] #target,html[lang=en] #places button{letter-spacing:.024em}
+html[lang=en] #places button{font-size:12px}
+html[lang=en] #stage{text-transform:uppercase}
+.language{white-space:nowrap}
+#menu>button{padding-block:min(1.22vh,11px)}
+#start[disabled]{pointer-events:none}
+html[lang=en] h1{font-size:5.18vw;letter-spacing:-.043em}
+html[lang=en] .quote{max-width:23.3vw;text-wrap:balance}
+#reticle svg{width:94px;height:94px;position:absolute;left:-21px;top:-21px}
+#charge{stroke-width:1}
+#toast{top:10%}
+html[lang=en] #toast strong{font-size:clamp(28px,2.8vw,60px)}
+#toast span{font-size:clamp(14px,1.06vw,23px)}
+@media (min-width:1550px){#keys,#navi,#target,#stage,#toast small,kbd{font-size:15px}#tip{font-size:18px}.brand,.foot,.sound{font-size:15px}}

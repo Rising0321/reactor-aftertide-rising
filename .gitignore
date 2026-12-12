@@ -1,0 +1,10 @@
+.work/
+.DS_Store
+*.log
+.env
+.env.*
+.vercel/
+node_modules/
+dist/
+/AFTERTIDE.html
+/AFTERTIDE-Demo.mp4

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AFTERTIDE | Far Shore</title>
+<meta name="description" content="Explore a drowned archipelago, reveal hidden seals with your lamp and catch the wind. A 3D game for desktop browsers, in English and Chinese.">
+<meta property="og:title" content="AFTERTIDE · 余潮">
+<meta property="og:type" content="website">
+<meta property="og:description" content="When the tide left, the mountains kept the whalesong. Explore the islands in your desktop browser.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="src/style.css">
+</head>
+<body>
+<div id="game"></div>
+<div id="boot" role="status">AFTERTIDE　 /　 Loading…<noscript>Enable JavaScript to play.</noscript></div>
+<div id="title" class="layer" hidden>
+  <div class="brand"><img class="emblem" alt=""> FAR SHORE <i></i> <span data-en="ARCHIVES">远 岸 档 案</span></div>
+  <div class="titleblock">
+    <div class="english" data-en="THE DROWNED MERIDIAN">AFTERTIDE</div>
+    <h1 data-en="AFTERTIDE">余潮</h1>
+    <div class="quote" data-en="When the tide left, the mountains kept the whalesong.">海退去之后，山里还留着鲸的歌声。</div>
+    <button id="start" disabled data-en="Waking the islands">正在唤醒群岛</button>
+    <button id="fresh" hidden data-en="New journey">重新启程</button>
+  </div>
+  <div class="foot" data-en="VOL. 01　　 /　　 FIELD RECORDINGS">01　 /　 THE DROWNED MERIDIAN</div>
+  <div class="sound"><button class="language">EN　/　中文</button><button id="audio"></button><button id="full" data-en="Full screen　↗">全屏　↗</button></div>
+</div>
+<div id="hud" class="layer" hidden>
+  <div id="mission"><div id="stage"></div><div id="task"></div><div id="progress"></div></div>
+  <div id="navi"></div>
+  <div id="keys" data-en="&lt;kbd&gt;M&lt;/kbd&gt; Chart　 &lt;kbd&gt;Q&lt;/kbd&gt; Guide　 &lt;kbd&gt;C&lt;/kbd&gt; Camera　 &lt;kbd&gt;Esc&lt;/kbd&gt; Pause"><kbd>M</kbd> 海图　 <kbd>Q</kbd> 寻路　 <kbd>C</kbd> 拍照　 <kbd>Esc</kbd> 暂停</div>
+  <div id="marker"><span id="target"></span><b></b></div>
+  <div id="reticle"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="21" stroke="#fff6" stroke-width="1"/><circle id="charge" cx="26" cy="26" r="21" stroke="#ffdc8e" stroke-width="3" stroke-dasharray="132" stroke-dashoffset="132"/></svg></div>
+  <div id="tip"></div>
+  <div id="toast"><small></small><strong></strong><span></span></div>
+</div>
+<div class="layer" id="chapter" hidden><small></small><h2></h2><p></p><button id="skip" data-en="Skip　↵">跳过　↵</button></div>
+<div class="layer" id="lens" hidden><span id="film"></span><div data-en="WASD  Move　 /　 Q E  Lift　 /　 Scroll  Zoom　 /　 T  Film　 /　 H  Subject　 /　 V  HUD　 /　 Enter  Capture　 /　 C  Exit">WASD　移机　 /　 Q E　升降　 /　 滚轮　变焦　 /　 T　胶片　 /　 H　人物　 /　 V　界面　 /　 Enter　拍摄　 /　 C　退出</div></div>
+<div id="overlay" class="layer" hidden>
+ <section id="menu" hidden>
+  <div class="overline" data-en="AFTERTIDE　 /　 FAR SHORE">AFTERTIDE　 /　 余 潮</div>
+  <h2 data-en="Paused">暂停航行</h2>
+  <button id="resume" data-en="Resume　 ↵">继续探索　 ↵</button><button id="atlas" data-en="Chart　 M">群岛海图　 M</button>
+  <button id="rescue" data-en="Return to last seal　 R">回到上个岩印　 R</button>
+  <button id="quality"></button><button id="music"></button><button class="language"></button><button id="fs" data-en="Toggle full screen">切换全屏</button>
+  <button id="home" data-en="Save and quit to title">保存并返回标题</button>
+  <div class="controls">
+    <strong data-en="Controls">操作</strong>
+    <p data-en="WASD to move, Z to walk, Shift to sprint, Space to jump.">W A S D　移动　 /　Z　慢走　 /　Shift　奔跑　 /　空格　跳跃</p>
+    <p data-en="Look with the mouse or arrow keys. Scroll to zoom.">鼠标或方向键　转动视角　 /　滚轮　拉近或拉远</p>
+    <p data-en="Hold F or left click for the lamp. Q turns to your target. Hold Q + W to follow the route.">长按左键或 F　举灯照射　 /　Q　对准目标，按住 Q + W 沿路前进</p>
+    <p data-en="E picks up relics. V hides the HUD. C opens photo mode.">走近发光晶体按 E　拾取遗物　 /　V　隐藏界面　 /　C　拍照</p>
+    <p data-en="Once you have wings, hold Space to glide. Ride spirals of wind to climb.">解锁折翼后，按住空格滑翔。在螺旋风柱中升空。</p>
+    <p data-en="If the cursor stays visible, drag with the right mouse button to look around.">如果鼠标没锁定，按住右键拖动也能转动视角。</p>
+  </div>
+ </section>
+ <section id="map" hidden>
+  <div id="chart"><canvas width="1024" height="1024"></canvas><div id="you"></div><div id="places"></div></div>
+  <div id="journal">
+   <div class="overline" data-en="NAVIGATION　 /　 ISLAND CHART">NAVIGATION　 /　 群 岛 海 图</div>
+   <h2 id="station"></h2><div id="description"></div>
+   <div id="locations"></div>
+   <div id="legends" data-en="◆　Seal　　 ✦　Relic　　 ◎　Updraft">◆　岩印　　　✦　遗物　　　◎　上升气流</div>
+   <button id="journalBtn" data-en="View relics">翻阅遗物</button>
+   <button class="back" data-en="Resume　 M">返回探索　 M</button>
+  </div>
+ </section>
+ <section id="book" hidden>
+   <div class="overline" data-en="FIELD NOTES　 /　 LOST RELICS">FIELD NOTES　/　漂流遗物</div><div id="records"></div>
+   <button id="backmap" data-en="Chart　 M">返回海图　 M</button><button class="back" data-en="Resume　↵">继续探索　↵</button>
+ </section>
+ <section id="confirm" hidden>
+   <h2 data-en="New journey">重新启程</h2><p data-en="This replaces your saved journey and collected relics on this device.">这会替换本机当前的探索进度和遗物记录。</p>
+   <button id="reset" data-en="Erase progress and begin">清空进度并开始</button><button id="cancel" data-en="Cancel">取消</button>
+ </section>
+</div>
+<script type="module" src="src/boot.js"></script>
+</body></html>

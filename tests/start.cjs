@@ -1,0 +1,18 @@
+module.exports=async(page,shot)=>{
+ const key=async k=>page.keyboard.press(k),wait=ms=>page.waitForTimeout(ms),state=()=>page.evaluate(()=>[dev.mode,dev.s.p.toArray(),dev.s.lit,dev.s.yaw,dev.s.focus,dev.s.charge,dev.s.goal,dev.target(),dev.s.blocked])
+ await page.click('#start');await wait(850)
+ await shot('start');console.log(await state())
+ await key('q');await wait(810)
+ await page.keyboard.down('w')
+ await page.waitForFunction(()=>window.dev.s.p.z<78,null,{timeout:7500})
+ await page.keyboard.up('w')
+ await wait(310);await shot('near');console.log(await state())
+ await page.keyboard.down('f');await wait(1200)
+ console.log(await state());await shot('beam')
+ await wait(1320);await page.keyboard.up('f')
+ await wait(800);console.log(await state());await shot('lit')
+ await key('m');await wait(320);await shot('map')
+ await key('m');await wait(300);console.log(await state())
+ await page.keyboard.down('Space');await wait(640);await shot('fly')
+ await page.keyboard.up('Space');await key('p');await wait(520);await shot('menu')
+}
