@@ -84,6 +84,43 @@ vec3 triN(sampler2D t,vec3 p,vec3 w,vec3 n,float scale){
  vec2 a=texture2D(t,p.zy).xy-.5,b=texture2D(t,p.xz).xy-.5,c=texture2D(t,p.xy).xy-.5;
  return normalize(n+scale*(vec3(0.,a.yx)*w.x+vec3(b.x,0.,b.y)*w.y+vec3(c,0.)*w.z));
 }
+// The barbs grow away from the quill. Irregular partings are cut in feather
+// coordinates so that they remain attached to the vane when it twists.
+vec3 flightFeather(vec3 n,vec3 d){
+ float u=abs(tex.x),v=tex.y,rank=col.g,seed=col.b;
+ float dx=min(.36,fwidth(tex.x));
+ float barb=v-.155*pow(u,1.14)*(1.11-v*.72)+.011*sin(12.*v+seed+u*2.)*u;
+ float cut=barb*(22.-3.7*rank)+seed+step(0.,tex.x)*17.;
+ float h=fract(sin(dot(vec2(floor(cut),seed),vec2(47.81,171.14)))*8931.06);
+ float fibers=barb*(172.-32.*rank)+seed;
+ float fidelity=1.-smoothstep(.17,.68,fwidth(fibers));
+ float fringe=.045+.016*rank;
+ float grain=texture2D(noiseTex,vec2(u*.036,barb*1.22+seed)).b;
+ float split=pow(h,6.)*(1.-smoothstep(.005,.048,abs(fract(cut)-.5)));
+ if(u>1.-fringe*grain-.37*split*smoothstep(.45,.95,v))discard;
+ float barbLight=fidelity*sin(fibers*6.283);
+ float rib=1.-smoothstep(.009,.04+dx*.4,u);
+ vec3 r=reflect(d,n);
+ float depth=mix(.47,.96,smoothstep(.15,.95,v))+.048*rank/4.;
+ float face=sat(dot(n,-d));
+ float fres=pow(1.-face,3.);
+ float back=pow(sat(dot(d,sun)),3.);
+ float sheen=exp(-abs(r.y-.12)*10.)*.20+.34*pow(sat(dot(r,sun)),31.);
+ float soft=.67+.17*max(0.,n.y)+.14*max(0.,dot(n,sun))+.07*shade(n);
+ float web=.90-.31*pow(u,2.)+.089*tanh(tex.x*7.);
+ float lacuna=1.-.16*smoothstep(.82,1.,u)-.29*split;
+ vec3 c=mix(vec3(.49,.58,.66),vec3(.90,.91,.96),.58*depth+.16*r.y);
+ c*=depth*web*soft*lacuna*col.r*(.915+.17*grain+.074*barbLight);
+ c+=vec3(.86,.9,1.)*(sheen+.12*fres)*(.4+.6*depth);
+ c+=vec3(1.,.93,.77)*back*(.032+.12*u)*smoothstep(.65,1.,v);
+ float metal=rib*(1.-smoothstep(.72,.998,v));
+ float crease=1.-smoothstep(.002,.039+.42*dx,abs(tex.x+.068));
+ c*=1.-crease*.24*(1.-v*.67);
+ c+=.031*exp(-abs(u-.65)*6.)+.046*pow(sat(1.-u),2.);
+ c+=.043*max(0.,tanh((rank-1.)*1.4));
+ c=mix(c,vec3(.89,.91,1.)*(.75+.52*sheen),metal*.68);
+ return c;
+}
 void main(){
  if(mirror>.5&&wp.y<-.1)discard;
  vec3 delta=wp-cameraPosition;
@@ -93,6 +130,10 @@ void main(){
  vec3 orig=n;
  vec3 weights=pow(abs(n),vec3(5.));weights/=dot(weights,vec3(1.));
  float mode=col.w;
+ if(mode==16.){
+   gl_FragColor=vec4(air(flightFeather(n,d),wp,d,dist),1.);
+   return;
+ }
  vec3 albedo=col.rgb;
  vec3 p=wp;
  vec3 fine=texture2D(noiseTex,(wp.xz+wp.y*vec2(.41,.85))*.053).rgb;

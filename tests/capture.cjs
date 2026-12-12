@@ -39,6 +39,10 @@ const dir='.work/'+(record?'frames':'blocking');fs.mkdirSync(dir,{recursive:true
      if(r>0)window.dispatchEvent(new MouseEvent('mousemove',{movementX:0,movementY:0}))
      if(r>0)dev.turnInput(x*r,-y*r)
    }
+   function dolly(a,b,distance){
+     let delta=distance*(smooth(a,b)-smooth(a,b,t-1/fps))
+     if(delta)window.dispatchEvent(new WheelEvent('wheel',{deltaY:delta/.007}))
+   }
    if(i===0){dev.sound.start()}
    at(4.2,'keydown','Enter')
    hold('KeyW',5.38,9.5);hold('KeyZ',5.31,9.57)
@@ -52,8 +56,13 @@ const dir='.work/'+(record?'frames':'blocking');fs.mkdirSync(dir,{recursive:true
    look(18.3,19.62,-.064,.071)
    at(17.2,'keydown','KeyV')
    hold('Space',20.04,length+.4)
-   look(20.2,22.81,-.113,-.136)
-   look(22.81,25.75,.387,-.084)
+   // Rise beside the outer feathers, then draw back as the islands come into view.
+   look(20.2,22.83,-.368,-.344)
+   look(22.83,25.75,.642,.124)
+   dolly(20.63,22.5,-.88)
+   dolly(22.95,26.9,1.19)
+   dolly(29.2,32.3,-1.21)
+   dolly(32.3,35.7,2.2)
    hold('KeyW',24.21,length+.25)
    look(25.75,28.86,.643,.002)
    look(28.86,34.67,-.79,.095)

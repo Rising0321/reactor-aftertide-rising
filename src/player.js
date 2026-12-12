@@ -1,3 +1,4 @@
+import {wing} from './wings.js'
 import * as T from '../vendor/three.module.js'
 import {PI,TAU,vec,clamp,lerp,noise,sin,cos,abs,max,min,smooth} from './land.js'
 import {group,sphere,cylGeo,cube,mesh,iron,bronze,black,ivory,blue,gold,rawGeo} from './model.js'
@@ -33,27 +34,6 @@ const tube=(p,x,y,z,r,h,c,m=3)=>mesh(p,cylGeo(14),c,m,x,y,z,r,h,r)
 function line(p,coords,size,c,m=7){
  let curve=new T.CatmullRomCurve3(coords.map(pt=>vec(...pt)))
  return mesh(p,new T.TubeGeometry(curve,coords.length*3,size,7,false),c,m)
-}
-function wing(parent,q){
- let g=group(parent,q*.132, .37,.295)
- const joints=[[0,0,0],[.79,.49,.09],[1.67,.68,.26],[2.59,.45,.69],[3.24,.21,1.18],[3.64,-.08,1.56]]
- let tips=[[.11,-.22,.74],[.63,-.65,1.33],[1.41,-.44,1.69],[2.19,-.58,1.87],[2.95,-.48,1.99],[3.64,-.08,1.56]]
- let left=arr=>arr.map(([x,y,z])=>[x*q,y,z])
- const s=left(joints),t=left(tips)
- for(let k=0;k<5;k++){
-  let row=[...s[k],...s[k+1],...t[k],...t[k+1]]
-  let geo=rawGeo(row,null,[0,0,1,0,0,1,1,1],[0,1,2,2,1,3])
-  mesh(g,geo,k%2?0xada07a:0x736854,7)
-  line(g,[s[k],t[k]],.034,iron,3)
-  line(g,[s[k],t[k+1]],.018,black,3)
-  if(k===4)ball(g,...s[k+1],.076,.076,.076,gold,4)
-  line(g,[s[k],s[k+1]],.045,bronze,11)
-  line(g,[t[k],t[k+1]],.021,gold,4)
-  ball(g,...s[k],.071,.071,.071,bronze,11)
-  let at=(j,f)=>s[j].map((p,l)=>lerp(p,t[j][l],f))
-  for(let a of [.13,.19,.77])line(g,[at(k,a),at(k+1,a)],.012,leather)
- }
- return g
 }
 export function explorer(){
  let root=group(scene),body=group(root,0,.91,0),trunk=group(body)
@@ -140,14 +120,14 @@ export function explorer(){
    let stride=q*sin(gait),back=max(0,-q*cos(gait))
    hip.rotation.z=q*(.113-.086*run);hip.rotation.x=.111+.145*q*(1.-run)+run*(stride*(.53+.28*fast)+.19)+air*(.19+q*.31-fly*.81)
    shin.rotation.x=-.222-run*(back*(.64+.62*fast)+.05)-air*(.59+.14*q)
+   hip.rotation.x+=fly*(.12*q+.056*sin(t*1.84+q))
+   shin.rotation.x+=fly*(.18*q+.085*sin(t*1.84+q-1.12))
    foot.rotation.x=-hip.rotation.x-shin.rotation.x-.32*back*run-fly
    let raised=q===1?focus:0
    shoulder.rotation.z=q*(.136+run*.09+.10*raised+fly*1.04)
    shoulder.rotation.x=lerp(.03-stride*.64*run-.37*run,1.05+s.pitch*.55,raised)
    arm.rotation.x=lerp(.254+run*.67,1.36+s.pitch*.43,raised)
-   sail.visible=fly>.05
-   sail.scale.setScalar(max(.001,fly))
-   sail.rotation.x=.63+.08*cos(t*1.3);sail.rotation.z=q*(.117*sin(t*2.5)-.082)
+   sail(dt,t,s,bank)
   }
   holder.rotation.x=-.78*focus+.13;light.visible=focus>.01
   U.hero.value.copy(p);light.getWorldPosition(U.lamp.value)
